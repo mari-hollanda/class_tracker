@@ -14,7 +14,7 @@ O projeto também possui um **scheduler automático**, que envia notificações 
 
 ## 📸 Demonstração
 
-![Discord Notification](https://imgur.com/a/CyJQnjd)
+![Discord Notification](https://i.imgur.com/Kx3AHaX.png)
 
 ---
 
