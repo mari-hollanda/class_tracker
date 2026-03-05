@@ -1,9 +1,11 @@
 from flask import Flask, request, jsonify
+import requests
 from database import db
 from datetime import date
 import models
+import os
 
-from scheduler import iniciar_scheduler
+from scheduler import WEBHOOK_URL, iniciar_scheduler
 from services.aula_service import buscar_aulas_hoje, gerar_relatorio_semana
 
 app = Flask(__name__)
@@ -98,9 +100,31 @@ def relatorio_semana():
 def health():
     return {"status": "ok"}
 
+@app.route("/test_discord")
+def test_discord():
+
+    embed = {
+        "title": "Teste do Class Tracker",
+        "description": "Mensagem enviada manualmente pela API.",
+        "color": 5763719,
+        "fields": [
+            {
+                "name": "Status",
+                "value": "Webhook funcionando.",
+                "inline": False
+            }
+        ]
+    }
+
+    requests.post(WEBHOOK_URL, json={"embeds": [embed]})
+
+    return {"mensagem": "Teste enviado para o Discord!"}
+
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
 
-    iniciar_scheduler()
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        iniciar_scheduler(app)
+
     app.run(debug=True)

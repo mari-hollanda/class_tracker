@@ -2,7 +2,6 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from dotenv import load_dotenv
 import requests
 import os
-
 from services.aula_service import buscar_aulas_hoje, gerar_relatorio_semana
 
 load_dotenv()
@@ -10,99 +9,78 @@ load_dotenv()
 WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK")
 
 
-def enviar_aulas_hoje():
+def enviar_aulas_hoje(app):
 
-    turmas = buscar_aulas_hoje()
+    with app.app_context():
+        turmas = buscar_aulas_hoje()
 
     if not turmas:
         embed = {
             "title": "📚 Aulas de Hoje",
             "description": "Hoje não há aulas programadas.",
-            "color": 5814783,
-            "footer": {
-                "text": "ClassFlow • Sistema de gestão de aulas"
-            }
+            "color": 16776960
         }
 
-        requests.post(WEBHOOK_URL, json={"embeds": [embed]})
-        return
+    else:
+        fields = []
 
-    embed = {
-        "title": "📚 Aulas de Hoje",
-        "color": 5814783,
-        "fields": [],
-        "footer": {
-            "text": "ClassFlow • Sistema de gestão de aulas"
+        for turma in turmas:
+            fields.append({
+                "name": turma["turma"],
+                "value": f"Matéria: {turma['materia']}\nHorário: {turma['horario']}",
+                "inline": False
+            })
+
+        embed = {
+            "title": "📚 Aulas de Hoje",
+            "color": 3447003,
+            "fields": fields
         }
-    }
-
-    for turma in turmas:
-        embed["fields"].append({
-            "name": turma["turma"],
-            "value": f"Matéria: {turma['materia']}\nHorário: {turma['horario']}",
-            "inline": False
-        })
 
     requests.post(WEBHOOK_URL, json={"embeds": [embed]})
 
 
-def enviar_relatorio():
+def enviar_relatorio(app):
 
-    dados = gerar_relatorio_semana()
+    with app.app_context():
+        dados = gerar_relatorio_semana()
 
     embed = {
         "title": "📊 Relatório da Semana",
-        "color": 3447003,
+        "color": 5763719,
         "fields": [
-            {
-                "name": "Total de Turmas",
-                "value": str(dados["total_turmas"]),
-                "inline": True
-            },
-            {
-                "name": "Aulas Previstas",
-                "value": str(dados["aulas_previstas_semana"]),
-                "inline": True
-            },
-            {
-                "name": "Aulas Realizadas",
-                "value": str(dados["aulas_realizadas"]),
-                "inline": True
-            },
-            {
-                "name": "Pendentes",
-                "value": str(dados["aulas_pendentes"]),
-                "inline": True
-            }
-        ],
-        "footer": {
-            "text": "ClassFlow • Sistema de gestão de aulas"
-        }
+            {"name": "Turmas", "value": str(dados["total_turmas"]), "inline": True},
+            {"name": "Aulas previstas", "value": str(dados["aulas_previstas_semana"]), "inline": True},
+            {"name": "Aulas realizadas", "value": str(dados["aulas_realizadas"]), "inline": True},
+            {"name": "Pendentes", "value": str(dados["aulas_pendentes"]), "inline": True}
+        ]
     }
 
     requests.post(WEBHOOK_URL, json={"embeds": [embed]})
 
 
-def iniciar_scheduler():
+def iniciar_scheduler(app):
 
     scheduler = BackgroundScheduler()
 
-    # Seg–Sex 9h
     scheduler.add_job(
         enviar_aulas_hoje,
         "cron",
+        args=[app],
         day_of_week="mon-fri",
         hour=9,
-        minute=0
+        minute=0 # minute="*/1" para testes
     )
 
-    # Domingo 9h
     scheduler.add_job(
         enviar_relatorio,
         "cron",
+        args=[app],
         day_of_week="sun",
         hour=9,
         minute=0
     )
 
     scheduler.start()
+
+    print("Scheduler iniciado!")

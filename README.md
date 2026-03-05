@@ -1,9 +1,20 @@
 # Class Tracker 📚
 
+![Python](https://img.shields.io/badge/python-3.11-blue)
+![Flask](https://img.shields.io/badge/framework-flask-black)
+![Database](https://img.shields.io/badge/database-sqlite-green)
+![Scheduler](https://img.shields.io/badge/automation-apscheduler-orange)
+
 **Class Tracker** é um sistema de gerenciamento de turmas e aulas desenvolvido em Python com Flask.
 Ele permite registrar turmas, confirmar aulas realizadas e gerar relatórios automáticos enviados para o Discord.
 
 O projeto também possui um **scheduler automático**, que envia notificações diárias de aulas e um relatório semanal diretamente para um canal do Discord.
+
+---
+
+## 📸 Demonstração
+
+![Discord Notification](https://imgur.com/a/CyJQnjd)
 
 ---
 
@@ -60,8 +71,8 @@ class_tracker
 Clone o repositório:
 
 ```bash
-git clone https://github.com/seu-usuario/classflow.git
-cd classflow
+git clone https://github.com/seu-usuario/class_tracker.git
+cd class_tracker
 ```
 
 Crie um ambiente virtual:
